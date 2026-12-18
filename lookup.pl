@@ -176,6 +176,8 @@ sub asn_lookup {
 		$b->[0] <=> $a->[0] || $b->[1] <=> $a->[1] || $a->[2] <=> $b->[2]
 	} asn_match($fh, $rs, $cidr_min, $lookup_max, @ips);
 
+	close($fh);
+
 	foreach (@results) {
 		my ($subnet, $count, $asn) = $_->@*;
 
