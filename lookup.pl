@@ -55,14 +55,14 @@ sub asn_match {
 	my @results;
 
 	foreach ($cidr_min..$cidr_max) {
-		push(@results, asn_match_one($fh, $rs, $_, @ips));
+		push(@results, asn_match_one($fh, $rs, $ips[$_], $_));
 	}
 
 	return @results;
 }
 
 sub asn_match_one {
-	my ($fh, $rs, $lookup_subnet, @ips) = @_;
+	my ($fh, $rs, $lookup_ip, $lookup_subnet) = @_;
 	my $total = asn_count($fh, $rs);
 	my $begin = 0;
 	my $end = $total - 1;
@@ -75,7 +75,7 @@ sub asn_match_one {
 
 	while ($end - $begin > 0 && $pos < $end) {
 		my ($ip, $ip_subnet, $count, $asn) = asn_record($fh, $rs, $pos);
-		my $cmp = $ip cmp $ips[$ip_subnet > $lookup_subnet ? $ip_subnet : $lookup_subnet];
+		my $cmp = $ip cmp $lookup_ip;
 
 		if ($cmp == 0) {
 			$cmp = $lookup_subnet cmp $ip_subnet;
@@ -95,7 +95,7 @@ sub asn_match_one {
 	foreach (reverse $begin..$pos) {
 		my ($ip, $ip_subnet, $count, $asn) = asn_record($fh, $rs, $_);
 
-		if ($ip eq $ips[$ip_subnet] && $ip_subnet == $lookup_subnet) {
+		if ($ip eq $lookup_ip && $ip_subnet == $lookup_subnet) {
 			my @data = ($ip_subnet, $count, $asn);
 
 			push(@results, \@data);
@@ -107,7 +107,7 @@ sub asn_match_one {
 	foreach (($pos+1)..$end) {
 		my ($ip, $ip_subnet, $count, $asn) = asn_record($fh, $rs, $_);
 
-		if ($ip eq $ips[$ip_subnet] && $ip_subnet == $lookup_subnet) {
+		if ($ip eq $lookup_ip && $ip_subnet == $lookup_subnet) {
 			my @data = ($ip_subnet, $count, $asn);
 
 			push(@results, \@data);
