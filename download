@@ -1,0 +1,6 @@
+#!/bin/sh
+for af in 4 6; do
+	wget -q "https://www.ris.ripe.net/dumps/riswhoisdump.IPv${af}.gz" -O "riswhoisdump.IPv${af}.gz" && \
+		gzip -dc "riswhoisdump.IPv${af}.gz" | ./convert.pl "${af}" > "riswhoisdump.IPv${af}.db~" && \
+		mv "riswhoisdump.IPv${af}.db~" "riswhoisdump.IPv${af}.db"
+done
