@@ -69,6 +69,10 @@ sub asn_match_one {
 	my $pos = int($begin + ($end - $begin) / 2);
 	my @results;
 
+	if ($total == 0) {
+		return @results;
+	}
+
 	while ($end - $begin > 0 && $pos < $end) {
 		my ($ip, $ip_subnet, $count, $asn) = asn_record($fh, $rs, $pos);
 		my $cmp = $ip cmp $ips[$ip_subnet > $lookup_subnet ? $ip_subnet : $lookup_subnet];
@@ -162,7 +166,12 @@ sub asn_lookup {
 		$ips[$_] = $ip;
 	}
 
-	open my $fh, "<:mmap:raw", $filename;
+	my $fh;
+
+	if (!open($fh, "<:mmap:raw", $filename)) {
+		return "";
+	}
+
 	my @results = sort {
 		$b->[0] <=> $a->[0] || $b->[1] <=> $a->[1] || $a->[2] <=> $b->[2]
 	} asn_match($fh, $rs, $cidr_min, $lookup_max, @ips);
